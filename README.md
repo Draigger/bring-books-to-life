@@ -19,7 +19,8 @@ ground the character in a different text.
   character remembers earlier turns.
 - **Local, free embeddings**: `BAAI/bge-small-en-v1.5` (ONNX, via fastembed). No embedding
   API, and it works offline after a one-time model download.
-- **Bring your own source**: upload a `.txt`, `.pdf` or `.docx` in the UI. The uploaded text
+- **Bring your own source**: upload a `.txt`, `.pdf` or `.docx` in the UI; it loads right away
+  and the sidebar shows which source is active. The uploaded text
   becomes the character's only source of truth, even where it differs from the original
   stories. Or add a new character in `personas.py`.
 

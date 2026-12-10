@@ -27,6 +27,18 @@ if not os.getenv("GROQ_API_KEY"):
 st.title("🎭 Bring Books to Life")
 st.caption("Chat with a character from a book. They stay in character, answer from the text, and remember you.")
 
+ss = st.session_state
+
+
+def start_chat(persona_key: str, source_name: str | None = None, source_text: str | None = None):
+    """(Re)start the conversation, grounded in an uploaded source or the built-in book."""
+    label = source_name or "the built-in book"
+    with st.spinner(f"Reading {label}… (large files can take a minute)"):
+        ss.chat = BookChat(persona_key, source_text=source_text)
+    ss.history = []
+    ss.persona_key, ss.source_name, ss.source_text = persona_key, source_name, source_text
+
+
 with st.sidebar:
     key = st.selectbox("Character", list(PERSONAS), format_func=lambda k: PERSONAS[k].name,
                        index=list(PERSONAS).index(DEFAULT))
@@ -34,32 +46,45 @@ with st.sidebar:
         "Ground this character in your own source (.txt, .pdf, .docx) — keeps their persona",
         type=SUPPORTED_TYPES,
     )
-    if st.button("Start / reset conversation", type="primary"):
+
+    # A new file loads as soon as it is uploaded: no extra button press needed.
+    if uploaded is not None and ss.get("file_id") != uploaded.file_id:
+        ss.file_id, ss.upload_error = uploaded.file_id, None
         try:
-            src = extract_text(uploaded.name, uploaded.getvalue()) if uploaded else None
+            text = extract_text(uploaded.name, uploaded.getvalue())
         except UnreadableSource as e:
-            st.error(str(e))
+            ss.upload_error = str(e)
         except Exception:
-            st.error("Couldn't read that file. It may be damaged or not a real PDF/Word file.")
+            ss.upload_error = "Couldn't read that file. It may be damaged or not a real PDF/Word file."
         else:
-            with st.spinner("Reading the source…"):
-                st.session_state.chat = BookChat(key, source_text=src)
-            st.session_state.history = []
-            if uploaded:
-                st.success(f"Loaded {uploaded.name} ({len(src):,} characters).")
+            start_chat(key, uploaded.name, text)
+    elif uploaded is None and ss.get("file_id"):
+        # The file was removed: go back to the built-in book.
+        ss.file_id, ss.upload_error = None, None
+        start_chat(key)
 
-if "chat" not in st.session_state:
-    st.session_state.chat = BookChat(DEFAULT)
-    st.session_state.history = []
+    if "chat" not in ss or ss.persona_key != key:
+        start_chat(key, ss.get("source_name"), ss.get("source_text"))
 
-for role, text in st.session_state.history:
+    if uploaded is not None and ss.get("upload_error"):
+        st.error(ss.upload_error)
+
+    if ss.source_name:
+        st.success(f"📖 Using **{ss.source_name}** ({len(ss.source_text):,} characters)")
+    else:
+        st.info(f"📖 Using the built-in book: {PERSONAS[key].source_file}")
+
+    if st.button("Reset conversation"):
+        start_chat(key, ss.source_name, ss.source_text)
+
+for role, text in ss.history:
     st.chat_message(role).write(text)
 
-if prompt := st.chat_input(f"Say something to {st.session_state.chat.persona.name}…"):
-    st.session_state.history.append(("user", prompt))
+if prompt := st.chat_input(f"Say something to {ss.chat.persona.name}…"):
+    ss.history.append(("user", prompt))
     st.chat_message("user").write(prompt)
     with st.chat_message("assistant"):
         with st.spinner("thinking in character…"):
-            reply = st.session_state.chat.say(prompt)
+            reply = ss.chat.say(prompt)
         st.write(reply)
-    st.session_state.history.append(("assistant", reply))
+    ss.history.append(("assistant", reply))
