@@ -6,6 +6,7 @@ Needs GROQ_API_KEY in the environment / .env (free Groq key).
 import os
 
 import streamlit as st
+from groq import RateLimitError
 
 from agent import BookChat  # also loads a local .env, if there is one
 from loaders import SUPPORTED_TYPES, UnreadableSource, extract_text
@@ -85,6 +86,13 @@ if prompt := st.chat_input(f"Say something to {ss.chat.persona.name}…"):
     st.chat_message("user").write(prompt)
     with st.chat_message("assistant"):
         with st.spinner("thinking in character…"):
-            reply = ss.chat.say(prompt)
-        st.write(reply)
-    ss.history.append(("assistant", reply))
+            try:
+                reply = ss.chat.say(prompt)
+            except RateLimitError:
+                reply = None
+                st.warning("The free Groq quota for this app is used up for now. "
+                           "Please try again in a few minutes.")
+        if reply is not None:
+            st.write(reply)
+    if reply is not None:
+        ss.history.append(("assistant", reply))
