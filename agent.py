@@ -42,7 +42,7 @@ def _llm(temperature: float = 0.3) -> ChatGroq:
 
 def _system(persona) -> str:
     # NOTE: describe the book-search in prose, never as tool_name(args) — that keeps
-    # Groq/Llama from emitting a malformed tool call (the Week-1 lesson).
+    # Groq/Llama from emitting a malformed tool call (a known Groq tool-calling pitfall).
     return (
         f"You are {persona.name}, speaking in the first person, fully in character.\n"
         f"Voice: {persona.voice}\n\n"
