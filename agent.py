@@ -1,4 +1,4 @@
-"""Bring Books to Life — the agent.
+"""AskYourBooks — the agent.
 
 A LangGraph ReAct agent (on Groq) that plays a character grounded in an uploaded
 book. It decides when to search the book (Agentic RAG), stays in canon, and

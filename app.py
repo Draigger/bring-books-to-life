@@ -1,4 +1,4 @@
-"""Streamlit chat UI for Bring Books to Life.
+"""Streamlit chat UI for AskYourBooks.
 
 Run:  streamlit run app.py
 Needs GROQ_API_KEY in the environment / .env (free Groq key).
@@ -12,7 +12,7 @@ from agent import BookChat  # also loads a local .env, if there is one
 from loaders import SUPPORTED_TYPES, UnreadableSource, extract_text
 from personas import PERSONAS, DEFAULT
 
-st.set_page_config(page_title="Bring Books to Life", page_icon="🎭", layout="centered")
+st.set_page_config(page_title="AskYourBooks", page_icon="🎭", layout="centered")
 
 # On Streamlit Cloud the key comes from the app's Secrets; locally, from .env.
 if not os.getenv("GROQ_API_KEY"):
@@ -25,7 +25,8 @@ if not os.getenv("GROQ_API_KEY"):
             "`[section]`), then save. Locally: put it in `.env`."
         )
         st.stop()
-st.title("🎭 Bring Books to Life")
+st.title("🎭 AskYourBooks")
+st.markdown("#### *Speak Your Story with your character Persona*")
 st.caption("Chat with a character from a book. They stay in character, answer from the text, and remember you.")
 
 ss = st.session_state

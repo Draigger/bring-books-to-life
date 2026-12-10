@@ -1,4 +1,6 @@
-# Bring Books to Life 🎭
+# AskYourBooks 🎭
+
+**_Speak Your Story with your character Persona_**
 
 Chat with a character from a book. They stay **in character**, answer **grounded in the text**,
 and **remember** your conversation.

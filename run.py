@@ -1,4 +1,4 @@
-"""CLI for Bring Books to Life.
+"""CLI for AskYourBooks.
 
     python run.py                 # chat with Sherlock Holmes (interactive)
     python run.py sherlock -v     # show when the character searches the book
@@ -25,7 +25,7 @@ def main() -> None:
     persona = positional[0] if positional else DEFAULT
 
     chat = BookChat(persona)
-    print(f"\n🎭  Bring Books to Life — you're speaking with {chat.persona.name}.\n")
+    print(f"\n🎭  AskYourBooks — you're speaking with {chat.persona.name}.\n")
 
     if demo:
         for msg in DEMO:
