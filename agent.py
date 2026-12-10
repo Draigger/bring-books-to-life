@@ -12,7 +12,9 @@ import os
 
 from dotenv import load_dotenv, find_dotenv
 from langchain_groq import ChatGroq
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.errors import GraphRecursionError
 from langchain.agents import create_agent
 
 from personas import PERSONAS, DEFAULT
@@ -40,7 +42,7 @@ def _llm(temperature: float = 0.3) -> ChatGroq:
     return ChatGroq(model=MODEL, temperature=temperature, max_retries=8)
 
 
-def _system(persona) -> str:
+def _system(persona, custom_source: bool = False) -> str:
     # NOTE: describe the book-search in prose, never as tool_name(args) — that keeps
     # Groq/Llama from emitting a malformed tool call (a known Groq tool-calling pitfall).
     return (
@@ -51,6 +53,15 @@ def _system(persona) -> str:
         "answer, so everything you say is true to the book. Never invent facts that "
         "contradict it; if the book does not cover something, say so in character rather "
         "than making it up.\n\n"
+        + (
+            "IMPORTANT: your source has been replaced with a text the user provided. That "
+            "text is now the only truth, even where it differs from anything you remember "
+            "about your own stories. Never search for events you remember but the text "
+            "does not mention; answer from what the text actually says.\n\n"
+            if custom_source else ""
+        )
+        + "Look something up once or twice at most; if the passages you get back do not "
+        "change, answer from them instead of searching again.\n\n"
         "Stay in character at all times. Never say you are an AI or a model, and never "
         "mention searching or retrieving — simply speak as yourself. Keep replies natural "
         "and conversational, a few sentences unless asked for more."
@@ -63,25 +74,40 @@ class BookChat:
     def __init__(self, persona_key: str = DEFAULT, source_text: str | None = None,
                  thread_id: str = "session"):
         self.persona = PERSONAS[persona_key]
+        self._system_prompt = _system(self.persona, custom_source=bool(source_text))
         retriever = (retriever_from_text(source_text) if source_text
                      else build_retriever(self.persona.source_path))
         self.agent = create_agent(
             _llm(), [make_search_tool(retriever)],
-            system_prompt=_system(self.persona), checkpointer=InMemorySaver(),
+            system_prompt=self._system_prompt, checkpointer=InMemorySaver(),
         )
         self.thread_id = thread_id
 
     def say(self, message: str, verbose: bool = False) -> str:
-        result = self.agent.invoke(
-            {"messages": [("user", message)]},
-            config={"configurable": {"thread_id": self.thread_id}, "recursion_limit": 12},
-        )
-        messages = result["messages"]
+        config = {"configurable": {"thread_id": self.thread_id}, "recursion_limit": 12}
+        try:
+            messages = self.agent.invoke({"messages": [("user", message)]}, config=config)["messages"]
+        except GraphRecursionError:
+            messages = self._answer_without_tools(config)
         if verbose:
             # Trace only this turn: everything after the latest user message.
             last_user = max(i for i, m in enumerate(messages) if m.type == "human")
             _print_trace(messages[last_user + 1:])
         return messages[-1].content
+
+    def _answer_without_tools(self, config) -> list:
+        """The agent kept searching without answering. Make it answer from what it found,
+        and save that reply so the conversation (and its memory) carries on normally."""
+        messages = self.agent.get_state(config).values["messages"]
+        reply = _llm().invoke([
+            SystemMessage(self._system_prompt),
+            *messages,
+            HumanMessage("(Stop looking things up. Answer my last question now, in character, "
+                         "using only the passages you already found.)"),
+        ])
+        reply = AIMessage(content=reply.content)
+        self.agent.update_state(config, {"messages": [reply]}, as_node="model")
+        return [*messages, reply]
 
 
 def _print_trace(messages) -> None:

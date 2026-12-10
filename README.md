@@ -5,8 +5,8 @@ and **remember** your conversation.
 
 Built with **LangGraph** and **Groq**. Retrieval runs entirely on your machine: embeddings are
 computed locally with fastembed and searched with FAISS, so the only API key you need is a
-free Groq key. Ships with a Sherlock Holmes source; upload any `.txt` to ground the character
-in a different text.
+free Groq key. Ships with a Sherlock Holmes source; upload a `.txt`, `.pdf` or `.docx` to
+ground the character in a different text.
 
 ## Features
 
@@ -19,8 +19,9 @@ in a different text.
   character remembers earlier turns.
 - **Local, free embeddings**: `BAAI/bge-small-en-v1.5` (ONNX, via fastembed). No embedding
   API, and it works offline after a one-time model download.
-- **Bring your own source**: upload a `.txt` in the UI, or add a new character in
-  `personas.py`.
+- **Bring your own source**: upload a `.txt`, `.pdf` or `.docx` in the UI. The uploaded text
+  becomes the character's only source of truth, even where it differs from the original
+  stories. Or add a new character in `personas.py`.
 
 ## How it works
 
@@ -56,7 +57,7 @@ cp .env.example .env             # Windows: copy .env.example .env
 streamlit run app.py             # web chat UI at http://localhost:8501
 python run.py sherlock -v        # terminal chat; -v shows when the character searches the book
 python run.py --demo             # scripted 4-turn conversation (retrieval + memory)
-python test_offline.py           # retrieval tests, no API key needed
+python test_offline.py           # retrieval and file-loader tests, no API key needed
 ```
 
 ## Configuration
@@ -88,17 +89,20 @@ python test_offline.py           # retrieval tests, no API key needed
 | File | Role |
 |------|------|
 | `app.py` | Streamlit chat UI, with a source uploader |
+| `loaders.py` | Extracts text from uploaded `.txt`, `.pdf` and `.docx` files |
 | `agent.py` | LangGraph ReAct agent on Groq, with memory (`BookChat`) |
 | `rag.py` | Chunking, local embeddings, FAISS retriever |
 | `tools.py` | The `search_book` tool the agent calls |
 | `personas.py` | Character definitions: name, source, voice |
 | `run.py` | Command-line interface (interactive and `--demo`) |
-| `test_offline.py` | Offline retrieval and tool tests |
+| `test_offline.py` | Offline retrieval, tool and file-loader tests |
 | `sources/` | Source texts |
 
 ## Limitations
 
 - **Memory resets on restart**: conversations are kept in process memory only.
+- **Upload formats**: legacy Word `.doc` files aren't supported; re-save them as `.docx`.
+  Scanned PDFs (images only) contain no text to read and are rejected with a message.
 - **Groq free-tier limits**: the free tier allows about 8,000 tokens per minute, so heavy
   use slows replies (the client retries automatically).
 - **Short default source**: the bundled Sherlock Holmes file is a short character profile.
@@ -106,4 +110,4 @@ python test_offline.py           # retrieval tests, no API key needed
 
 ## Tech stack
 
-LangGraph · LangChain · Groq · fastembed · FAISS · Streamlit · Python 3.12
+LangGraph · LangChain · Groq · fastembed · FAISS · Streamlit · pypdf · python-docx · Python 3.12
