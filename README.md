@@ -42,6 +42,10 @@ your message ──► LangGraph agent (Groq LLM, in-character system prompt)
                  in-character reply  ◄── memory (checkpointer, thread per session)
 ```
 
+## Tech stack
+
+LangGraph · LangChain · Groq · fastembed · FAISS · Streamlit · pypdf · python-docx · Python 3.12
+
 ## Getting started
 
 **Requirements:** Python 3.12 and a free Groq API key from https://console.groq.com/keys
@@ -117,6 +121,4 @@ python test_offline.py           # retrieval and file-loader tests, no API key n
 - **Short default source**: the bundled Sherlock Holmes file is a short character profile.
   Use a full public-domain text, e.g. from Project Gutenberg, for richer answers.
 
-## Tech stack
 
-LangGraph · LangChain · Groq · fastembed · FAISS · Streamlit · pypdf · python-docx · Python 3.12
