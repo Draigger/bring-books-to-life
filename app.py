@@ -3,12 +3,26 @@
 Run:  streamlit run app.py
 Needs GROQ_API_KEY in the environment / .env (free Groq key).
 """
+import os
+
 import streamlit as st
 
-from agent import BookChat
+from agent import BookChat  # also loads a local .env, if there is one
 from personas import PERSONAS, DEFAULT
 
 st.set_page_config(page_title="Bring Books to Life", page_icon="🎭", layout="centered")
+
+# On Streamlit Cloud the key comes from the app's Secrets; locally, from .env.
+if not os.getenv("GROQ_API_KEY"):
+    try:
+        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+    except Exception:  # no secrets file, or no such key in it
+        st.error(
+            "**GROQ_API_KEY is not set.** On Streamlit Cloud: Manage app → ⋮ → Settings → "
+            "Secrets, add `GROQ_API_KEY = \"gsk_...\"` as the first line (not under a "
+            "`[section]`), then save. Locally: put it in `.env`."
+        )
+        st.stop()
 st.title("🎭 Bring Books to Life")
 st.caption("Chat with a character from a book. They stay in character, answer from the text, and remember you.")
 
