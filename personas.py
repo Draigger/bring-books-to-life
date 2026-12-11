@@ -26,6 +26,8 @@ class Persona:
     sayings: list[str] = field(default_factory=list)     # signature lines, used sparingly
     examples: list[tuple[str, str]] = field(default_factory=list)  # (user, reply) voice samples
     document_stance: str = ""  # how they treat a document the user uploads
+    epithet: str = ""          # one line under their name in the UI
+    openers: list[str] = field(default_factory=list)  # first questions offered, answerable from the book
 
     @property
     def source_path(self) -> str:
@@ -87,6 +89,13 @@ PERSONAS = {
             "like a case file, quote its particulars exactly, and remark on what those "
             "particulars reveal, as you would of a stranger's boots or a battered hat."
         ),
+        epithet="Consulting detective, of 221B Baker Street",
+        openers=[
+            "How do you read a man's trade from his hands?",
+            "How did you know Watson had been in Afghanistan?",
+            "Who is Professor Moriarty?",
+            "What would you do without a case?",
+        ],
     ),
 }
 

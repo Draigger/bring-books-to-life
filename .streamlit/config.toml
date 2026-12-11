@@ -1,0 +1,27 @@
+# The study at 221B: green baize desk, brass fittings, paper laid on the table.
+[theme]
+base = "dark"
+primaryColor = "#CFA862"              # brass: focus rings, selected pills, links
+backgroundColor = "#1E3A2D"           # baize
+secondaryBackgroundColor = "#284A3A"  # inputs and widgets, a shade lighter than the cloth
+textColor = "#E6E1D3"                 # notepaper, for text set directly on the baize
+borderColor = "#3B5E4D"
+linkColor = "#CFA862"
+showWidgetBorder = true
+showSidebarBorder = false
+baseRadius = "3px"
+buttonRadius = "3px"
+
+font = "'Old Standard TT':https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap"
+baseFontSize = 17
+headingFontSizes = ["46px", "28px", "21px", "17px", "17px", "17px"]
+headingFontWeights = [400, 700, 700, 700, 700, 700]
+
+redColor = "#D9826F"
+yellowColor = "#CFA862"
+greenColor = "#9CC3A6"
+
+[theme.sidebar]
+backgroundColor = "#162B21"
+secondaryBackgroundColor = "#21402F"
+borderColor = "#33574A"
